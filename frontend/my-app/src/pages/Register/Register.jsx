@@ -147,7 +147,7 @@ export default function Register() {
           </div>
 
          <div className="form-group">
-  <label htmlFor="bankStatement" className="form-label">Bank Statement</label>
+  <label htmlFor="bankStatement" className="form-label">National ID/Fayda</label>
   <input
     id="bankStatement"
     type="file"

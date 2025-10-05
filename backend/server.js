@@ -13,6 +13,7 @@ const auctionRoutes = require('./routes/auctionRoutes'); // Auction API routes
 const notificationsRoute = require('./routes/notification');
 const path = require("path");
 const checkAuctions = require('./services/auctionCron');
+const Auction = require("./models/AuctionsModel")
 const http = require('http'); // Needed to attach WebSocket server
 const { WebSocketServer } = require('ws');
 
@@ -106,6 +107,9 @@ ws.on("message", (msg) => {
 
   ws.on("close", () => console.log("❌ Chatbot client disconnected"));
 });
+
+// Removed auction timer WebSocket to improve performance
+// Timer calculations are now handled client-side
 
 // 9. Global error handler
 app.use((err, req, res, next) => {

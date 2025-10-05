@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import BackToDashboardButton from "../HomeButtons/BacktoDashboardButton";
-import { formatTimeRemaining } from "../../utils/time";
 import "./AuctionsPage.css";
 
 function AuctionsPage() {
   const [auctions, setAuctions] = useState([]);
-  const [timeLeft, setTimeLeft] = useState({}); // store time left for each auction
+  const [timeLeft, setTimeLeft] = useState({});
 
-  // Fetch auctions from backend
+  // Fetch auctions list once at load
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -30,21 +29,45 @@ function AuctionsPage() {
     };
 
     fetchAuctions();
-    const fetchInterval = setInterval(fetchAuctions, 5000); // refresh auction data every 5s
-
-    return () => clearInterval(fetchInterval);
   }, []);
 
-  // Update countdown every second
+  // Client-side timer calculation for better performance
   useEffect(() => {
-    const interval = setInterval(() => {
+    const calculateTimeLeft = () => {
       const newTimeLeft = {};
       auctions.forEach((auction) => {
-        newTimeLeft[auction._id] = formatTimeRemaining(auction.endTime);
+        const now = new Date();
+        const endTime = new Date(auction.endTime);
+        const diffMs = endTime.getTime() - now.getTime();
+        
+        if (diffMs <= 0) {
+          newTimeLeft[auction._id] = "Ended";
+        } else {
+          const seconds = Math.floor(diffMs / 1000);
+          const days = Math.floor(seconds / (3600 * 24));
+          const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+          const minutes = Math.floor((seconds % 3600) / 60);
+          const secs = seconds % 60;
+          
+          if (days > 0) {
+            newTimeLeft[auction._id] = `${days}d ${hours}h ${minutes}m`;
+          } else {
+            const h = String(hours).padStart(2, "0");
+            const m = String(minutes).padStart(2, "0");
+            const s = String(secs).padStart(2, "0");
+            newTimeLeft[auction._id] = `${h}:${m}:${s}`;
+          }
+        }
       });
       setTimeLeft(newTimeLeft);
-    }, 1000);
+    };
 
+    // Calculate immediately
+    calculateTimeLeft();
+    
+    // Update every second
+    const interval = setInterval(calculateTimeLeft, 1000);
+    
     return () => clearInterval(interval);
   }, [auctions]);
 
@@ -72,12 +95,6 @@ function AuctionsPage() {
     }
   };
 
-  const getTimeStatus = (timeString) => {
-    if (timeString.includes("ended")) return "ended";
-    if (timeString.includes("hasn't started")) return "pending";
-    return "active";
-  };
-
   return (
     <div className="auctions-page">
       <div className="page-header">
@@ -101,17 +118,20 @@ function AuctionsPage() {
         <div className="auctions-container">
           <div className="auctions-grid">
             {auctions.map((auction) => {
-              const timeRemaining = timeLeft[auction._id] || formatTimeRemaining(auction.endTime);
-              const timeStatus = getTimeStatus(timeRemaining);
-              
+              const timeRemaining = timeLeft[auction._id] || "Loading...";
+
               return (
                 <div key={auction._id} className="auction-card">
                   <div className="auction-header">
                     <h3 className="auction-title">
                       {auction.itemId?.title || "Unknown Item"}
                     </h3>
-                    <span className={`status-indicator ${timeStatus}`}>
-                      {timeStatus === "active" ? "Live" : timeStatus === "ended" ? "Ended" : "Pending"}
+                    <span
+                      className={`status-indicator ${
+                        timeRemaining === "Ended" ? "ended" : "active"
+                      }`}
+                    >
+                      {timeRemaining === "Ended" ? "Ended" : "Live"}
                     </span>
                   </div>
 
@@ -132,7 +152,11 @@ function AuctionsPage() {
 
                     <div className="detail-row">
                       <span className="detail-label">Time Remaining</span>
-                      <span className={`detail-value time-remaining ${timeStatus}`}>
+                      <span
+                        className={`detail-value time-remaining ${
+                          timeRemaining === "Ended" ? "ended" : "active"
+                        }`}
+                      >
                         {timeRemaining}
                       </span>
                     </div>

@@ -91,6 +91,7 @@ export default function SellerDashboard() {
           <p className="dashboard-subtitle">Manage your auction items</p>
         </div>
         <button className="logout-button" onClick={handleLogout}>
+          <span className="button-icon">🚪</span>
           Logout
         </button>
       </div>
@@ -98,11 +99,22 @@ export default function SellerDashboard() {
       <div className="dashboard-content">
         <div className="action-section">
           <button className="toggle-form-button" onClick={toggleForm}>
-            {showForm ? "Cancel" : "Add New Item"}
+            {showForm ? (
+              <>
+                <span className="button-icon">✕</span>
+                Cancel
+              </>
+            ) : (
+              <>
+                <span className="button-icon">+</span>
+                Add New Item
+              </>
+            )}
           </button>
 
           {message && (
             <div className="message-alert">
+              <span className="alert-icon">✓</span>
               {message}
             </div>
           )}
@@ -205,7 +217,7 @@ export default function SellerDashboard() {
                     name="image" 
                     type="file" 
                     accept="image/*"
-                    className="file-input"
+                    className="form-input"
                   />
                 </div>
                 
@@ -216,12 +228,13 @@ export default function SellerDashboard() {
                     name="document" 
                     type="file" 
                     accept=".pdf,.doc,.docx"
-                    className="file-input"
+                    className="form-input"
                   />
                 </div>
               </div>
 
               <button type="submit" className="submit-button">
+                <span className="button-icon">📤</span>
                 Submit Item for Approval
               </button>
             </form>
@@ -236,6 +249,7 @@ export default function SellerDashboard() {
           
           {items.length === 0 ? (
             <div className="empty-state">
+              <div className="empty-icon">📦</div>
               <h3>No items yet</h3>
               <p>Start by adding your first auction item</p>
             </div>

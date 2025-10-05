@@ -113,14 +113,16 @@ async function approveItem(req, res) {
         item.status = "approved";
         await item.save();
 
-        // Create auction
+        // Create auction using the item's start and end times
         const now = new Date();
-        const auctionDurationHours = 1; // Customize as needed
+        const startTime = item.startTime ? new Date(item.startTime) : now;
+        const endTime = item.endTime ? new Date(item.endTime) : new Date(now.getTime() + 24 * 60 * 60 * 1000); // Default to 24 hours if no end time
+        
         const newAuction = await Auction.create({
             itemId: item._id,
-            startTime: now,
-            endTime: new Date(now.getTime() + auctionDurationHours * 60 * 60 * 1000),
-            status: "ongoing",
+            startTime: startTime,
+            endTime: endTime,
+            status: startTime <= now ? "ongoing" : "scheduled",
             finalPrice: 0
         });
 

@@ -51,6 +51,16 @@ const itemsSchema = new mongoose.Schema({
     document:{
         type: String, 
         default: ""
+    },
+    // auction start time
+    startTime: {
+        type: Date,
+        required: true
+    },
+    // auction end time
+    endTime: {
+        type: Date,
+        required: true
     }
 }, {timestamps: true}
 );
